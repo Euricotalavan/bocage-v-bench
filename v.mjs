@@ -73,5 +73,5 @@ export async function openV(mode,notice) {
    return {pick:moves[best],check:1/(1+Math.exp(-score[best])),n:order.length,via:'net',
            total:end-start,policy:mid-start-proof,value:end-mid,proof};
  }
- return {cc,select,close:async()=>{enc.free();await net.release()}};
+ return {cc,net,ort,search:meta.search,select,close:async()=>{enc.free();await net.release()}};
 }

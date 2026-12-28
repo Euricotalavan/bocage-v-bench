@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant" data-model="R800">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<meta name="description" content="在這台裝置測試卡卡頌 R800 模型的出手速度。支援 WebGPU、WASM。">
+<title>R800 出手測速 · Bocage</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><img src="mark.svg" alt="" width="37" height="37">Bocage <small>LAB</small></div>
+<a style="color:#16684e;font-size:15px;padding:12px 0;font-weight:650" href="./">改測 V →</a></div></header>
+<main class="wrap">
+<div class="heading"><div><div class="eyebrow">CARCASSONNE　/　R800 · 800 SIMULATIONS</div>
+<h1>R800 出手測速</h1></div><button id="copy" class="outline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4q-2 0-2-2V5q0-2 2-2h9q2 0 2 2v1"/></svg>複製結果</button></div>
+<section class="panel" aria-label="測試設定">
+<div class="controls">
+<label>運算方式<select id="mode"><option value="auto">自動 · 優先 WebGPU</option><option value="cpu">WASM · 只用 CPU</option></select></label>
+<label>測試盤面<select id="group"><option value="pick" selected>自選一手</option><option value="quick">三手 · 9、35、59</option></select></label>
+<label id="one" hidden>選擇手數<select id="which"></select></label>
+<button id="start" class="primary"><span class="play">▶</span><span id="buttonLabel">開始測速</span></button>
+</div>
+<p class="tiny" id="help">每手完整搜尋 800 次，可能要數分鐘。先測第 9 手，測試時請保持螢幕開啟。首次需下載約 42–56 MB。</p>
+</section>
+<div class="hero">
+<section class="dial">
+ <div class="row"><span class="metricTitle">每手中位數</span><span id="backend">尚未啟動</span></div>
+ <div class="number"><strong id="typical">—</strong> <span id="unit">秒／手</span></div>
+ <div class="pair"><div>平均時間<b id="avg">—</b></div><div>最慢一手<b id="slow">—</b></div></div>
+ <div class="rail"><div id="rail"></div></div>
+ <div class="row progress"><span id="state" role="status">準備就緒</span><span id="steps">0 / 1</span></div>
+</section>
+<section class="panel plot">
+ <div class="row"><h2>逐手耗時</h2><span id="scale">秒</span></div>
+ <div id="bars"></div>
+ <div class="row legend"><span>開局</span><span>中盤</span><span>後盤</span></div>
+ <div id="stages" class="row"><span>—</span><span>—</span><span>—</span></div>
+ <div class="tiny">三手採用與 V「快速」相同的盤面，未測的階段以橫線表示。</div>
+</section>
+</div>
+<section class="facts"><div>載入與初始化<strong id="init">—</strong></div><div>首次暖機<strong id="warm">—</strong></div><div>與電腦版同手<strong id="match">—</strong></div></section>
+<p id="note" role="status" hidden></p><textarea id="output" aria-label="可複製的測試結果" readonly hidden></textarea>
+<section class="panel records">
+<div class="row"><h2>每手明細</h2><span id="running"></span></div>
+<table><thead><tr><th>手數</th><th>搜尋</th><th class="more">合法手</th><th class="more">首選票數</th><th>總耗時</th><th>核對</th></tr></thead>
+<tbody id="rows"><tr><td colspan="6" class="empty">開始後，這裡會逐手顯示實測時間。</td></tr></tbody></table>
+</section>
+<details class="panel">
+<summary>這些數字是怎麼算的？</summary>
+<p>與 V 使用同一份完整網路，但 R800 每手還要跑 800 次樹搜尋。計時含搜尋、盤面評估和選定走法，不含下載、盤面還原和首次 V 暖機。這三題不觸發尾局精算。</p>
+<p>預設用 WebGPU 推論，部分運算在 CPU。若無法完成，會改用 WASM 從頭測。核對走法包含位置、方向及米寶；搜尋可能因裝置數值差異走不同的分支。這不是勝率或棋力測試。</p>
+<p>結果只留在分頁，不會上傳。這是獨立的效能評測，並非官方遊戲。<a href="https://github.com/Euricotalavan/bocage-v-bench#readme">版本及原始碼</a> · <a href="https://github.com/Euricotalavan/bocage-v-bench/blob/main/LICENSE">GPL-3.0</a> · <a href="engine/source.zip">數值引擎原始碼</a> · <a href="https://github.com/Euricotalavan/bocage-v-bench/blob/main/ort/LICENSE">ONNX Runtime</a></p>
+</details>
+</main>
+<footer class="wrap">BOCAGE　/　R800 BENCH　·　01</footer>
+<script type="module" src="./app.mjs?r=2"></script>
+</body></html>

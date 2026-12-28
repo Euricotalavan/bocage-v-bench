@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const $=id=>document.getElementById(id),text=(k,t)=>$(k).textContent=t;
-const all=[1,5,9,14,19,23,26,30,35,39,43,47,49,53,56,59,62,66,68,69,71];
+const deep=document.documentElement.dataset.model==='R800';
+const all=deep?[9,35,59]:[1,5,9,14,19,23,26,30,35,39,43,47,49,53,56,59,62,66,68,69,71];
 const modes={normal:[5,9,14,19,26,30,35,43,49,53,59,66],quick:[9,35,59],all};
 const take=()=>$('group').value==='pick'?[+$('which').value]:modes[$('group').value];
 const phase=j=>j<25?0:j<49?1:2, name=j=>['開局','中盤','後盤'][phase(j)];
 const seconds=n=>n==null?'—':(n/1000).toFixed(n<1000?3:2)+' 秒';
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
 function med(a){if(!a.length)return null;let b=[...a].sort((x,y)=>x-y);return (b[(a.length-1)>>1]+b[a.length>>1])/2}
-const ok=x=>x.match&&x.err<=.002;
+const ok=x=>x.match&&(deep||x.err<=.002);
 let worker,mode,ready=[],rows=[],hands,active=false,timer,watch,start,init,warm,hidden=false,attempted=false,reason='',prior='',runState='';
 const label=()=>mode==='gpu'?'WebGPU 優先':'WASM · CPU';
 const show=t=>{$('note').hidden=!t;text('note',t)};
@@ -33,7 +34,7 @@ function chart(){
  if(!rows.length){$('rows').innerHTML='<tr><td colspan="6" class="empty">開始後，這裡會逐手顯示實測時間。</td></tr>';return}
  $('rows').replaceChildren(...rows.map(r=>{
    const tr=document.createElement('tr');
-   const vals=[r.j+' · '+r.tile,r.via==='exact'?'精算':r.n+' / '+r.count,r.policy?seconds(r.policy):'—',r.value?seconds(r.value):'—',seconds(r.total),ok(r)?'一致':r.match?'估值差異':'不同'];
+   const vals=deep?[r.j+' · '+r.tile,r.sim+' 次',r.n,r.visits,seconds(r.total),r.match?'一致':'不同']:[r.j+' · '+r.tile,r.via==='exact'?'精算':r.n+' / '+r.count,r.policy?seconds(r.policy):'—',r.value?seconds(r.value):'—',seconds(r.total),ok(r)?'一致':r.match?'估值差異':'不同'];
    vals.forEach((v,i)=>{const d=document.createElement('td');d.textContent=v;if(i===2||i===3)d.className='more';if(i===5&&!ok(r))d.className='fail';tr.append(d)});
    return tr
  }));
@@ -71,7 +72,7 @@ function launch(engine){
  mode=engine;text('backend',label());text('state','準備測試…');
  text('init',worker?'已載入':'—');text('warm',worker?'已暖機':'—');init=null;warm=null;
  try{
-  if(!worker)worker=new Worker(new URL('./bench.mjs',import.meta.url),{type:'module'});
+  if(!worker)worker=new Worker(new URL(deep?'./rbench.mjs':'./bench.mjs',import.meta.url),{type:'module'});
   const w=worker;
   w.onerror=e=>{if(w===worker&&active)fail(e.message||'無法啟動測試核心')};
   w.onmessage=({data:d})=>{
@@ -83,6 +84,9 @@ function launch(engine){
      init=d.init;warm=d.warm;ready=[init,warm];
      text('init',seconds(init));text('warm',seconds(warm));break;
     case 'turn':text('state',name(d.j)+' · 正在算第 '+d.j+' 手');break;
+    case 'progress':
+     text('state','第 '+d.j+' 手 · '+seconds(d.elapsed));text('steps',d.used+' / '+d.budget);
+     $('rail').style.width=(rows.length+d.used/d.budget)/hands.length*100+'%';break;
     case 'result':rows.push(d.r);chart();break;
     case 'failure':fail(d.message);break;
     case 'done':stop('測試完成');break;
@@ -101,6 +105,11 @@ $('start').onclick=()=>{
 };
 function report(){
  const stats=rows.map(r=>r.total);
+ if(deep)return ['Bocage R800 ｜ '+label()+' ｜ '+runState+' '+rows.length+'/'+hands.length,
+ '中位 '+seconds(med(stats))+'，平均 '+seconds(avg(stats))+'，最慢 '+seconds(Math.max(...stats)),
+ '載入 '+$('init').textContent+'，暖機 '+$('warm').textContent,$('note').hidden?'':$('note').textContent,
+ '手數 / 耗時 / 搜尋次數 / 合法手 / 首選票數 / 電腦版核對',
+ ...rows.map(r=>[r.j,seconds(r.total),r.sim,r.n,r.visits,r.match?'一致':'不同'].join(' · '))].filter(Boolean).join('\n');
  return ['Bocage V · 01 ｜ '+label()+' ｜ '+runState+' '+rows.length+'/'+hands.length,
  '中位 '+seconds(med(stats))+'，平均 '+seconds(avg(stats))+'，最慢 '+seconds(Math.max(...stats)),
  '同手 '+rows.filter(r=>r.match).length+'/'+rows.length+'，載入 '+$('init').textContent+'，暖機 '+$('warm').textContent,
@@ -113,7 +122,7 @@ $('copy').onclick=async()=>{
  catch{$('output').hidden=false;$('output').value=s;$('output').select();text('running','請長按文字複製')}
 };
 for(const j of all)$('which').add(new Option('第 '+j+' 手 · '+(j>=68?'精算':name(j)),j));
-$('which').value='35';
+$('which').value=deep?'9':'35';
 for(const key of ['mode','group','which'])$(key).onchange=clear;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)hidden=true});
 clear();

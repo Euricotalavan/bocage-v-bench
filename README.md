@@ -1,4 +1,8 @@
-# Bocage / V 出手測速
+# Bocage / V 與 R800 出手測速
+
+[R800 測速](https://euricotalavan.github.io/bocage-v-bench/r800.html) · 取 V 快速組相同的第 9、35、59 手，可單測一手。用完整 F 網路、單盤 800 次搜尋，leafBatch=8、tokenMultiple=32、rootExpandAll、search 對稱、seed 0，不加噪音。下載和一次 V 暖機另外計時。記錄實際搜尋數、首選票數與最終走法。不同裝置的浮點差別可能改變樹搜尋分支，故對照桌面 R800 的選手，不用 V 的估值差門檻重跑。只有網路暖機核對或執行失敗才切回 CPU。
+
+## V
 
 [在瀏覽器執行](https://euricotalavan.github.io/bocage-v-bench/) · 無需帳號或伺服器端計算。這是針對固定數值盤面的效能測試，不是遊戲、線上代打工具或官方產品。
 

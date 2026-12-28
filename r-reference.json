@@ -1,0 +1,26 @@
+[
+ {
+  "j": 9,
+  "ref": 2072530,
+  "check": 0.4605575,
+  "total": 800,
+  "visits": 655,
+  "evaluated": 801
+ },
+ {
+  "j": 35,
+  "ref": 2121952,
+  "check": 0.0405198,
+  "total": 800,
+  "visits": 366,
+  "evaluated": 801
+ },
+ {
+  "j": 59,
+  "ref": 2023376,
+  "check": 1.42e-05,
+  "total": 800,
+  "visits": 79,
+  "evaluated": 801
+ }
+]
