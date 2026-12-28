@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<meta name="description" content="在這台裝置測試卡卡頌 V 模型的出手速度。支援 WebGPU、WASM。">
+<title>V 出手測速 · Bocage</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><img src="mark.svg" alt="" width="37" height="37">Bocage <small>LAB</small></div>
+<div class="status"><i></i>本機運算</div></div></header>
+<main class="wrap">
+<div class="heading"><div><div class="eyebrow">CARCASSONNE　/　V · TOP 8</div>
+<h1>V 出手測速</h1></div><button id="copy" class="outline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4q-2 0-2-2V5q0-2 2-2h9q2 0 2 2v1"/></svg>複製結果</button></div>
+<section class="panel" aria-label="測試設定">
+<div class="controls">
+<label>運算方式<select id="mode"><option value="auto">自動 · 優先 WebGPU</option><option value="cpu">WASM · 只用 CPU</option></select></label>
+<label>測試盤面<select id="group"><option value="quick">快速 · 3 手</option><option value="normal" selected>標準 · 12 手</option><option value="all">完整 · 21 手含精算</option><option value="pick">自選一手</option></select></label>
+<label id="one" hidden>選擇手數<select id="which"></select></label>
+<button id="start" class="primary"><span class="play">▶</span><span id="buttonLabel">開始測速</span></button>
+</div>
+<p class="tiny" id="help">首次需下載約 42–56 MB。測試時請留在這個分頁，避免鎖定螢幕。</p>
+</section>
+<div class="hero">
+<section class="dial">
+ <div class="row"><span class="metricTitle">每手中位數</span><span id="backend">尚未啟動</span></div>
+ <div class="number"><strong id="typical">—</strong> <span id="unit">秒／手</span></div>
+ <div class="pair"><div>平均時間<b id="avg">—</b></div><div>最慢一手<b id="slow">—</b></div></div>
+ <div class="rail"><div id="rail"></div></div>
+ <div class="row progress"><span id="state" role="status">準備就緒</span><span id="steps">0 / 12</span></div>
+</section>
+<section class="panel plot">
+ <div class="row"><h2>逐手耗時</h2><span id="scale">秒</span></div>
+ <div id="bars"></div>
+ <div class="row legend"><span>開局</span><span>中盤</span><span>後盤</span></div>
+ <div id="stages" class="row"><span>—</span><span>—</span><span>—</span></div>
+ <div class="tiny">三段分別顯示中位數，顏色較淺的柱子是尾局精算。</div>
+</section>
+</div>
+<section class="facts"><div>載入與初始化<strong id="init">—</strong></div><div>首次暖機<strong id="warm">—</strong></div><div>與電腦版同手<strong id="match">—</strong></div></section>
+<p id="note" role="status" hidden></p><textarea id="output" aria-label="可複製的測試結果" readonly hidden></textarea>
+<section class="panel records">
+<div class="row"><h2>每手明細</h2><span id="running"></span></div>
+<table><thead><tr><th>手數</th><th>候選</th><th class="more">提案</th><th class="more">複核</th><th>總耗時</th><th>核對</th></tr></thead>
+<tbody id="rows"><tr><td colspan="6" class="empty">開始後，這裡會逐手顯示實測時間。</td></tr></tbody></table>
+</section>
+<details class="panel">
+<summary>這些數字是怎麼算的？</summary>
+<p>使用完整的 Sharakussonne 1.0 網路（29.6 MB）。每手先在合法走法中挑出至多 8 手，再比較落子後、未看下一張時的盤面。剩 3 張以內照 V! 的節點上限嘗試精算。精算未完成才回到網路。</p>
+<p>計時從讀取當下盤面、列舉走法，到選好一手為止。下載、初始化、暖機、還原測試盤面與畫面更新不算入每手時間。形狀改變時的首次編譯仍會列入。測試固定使用合成盤面，不代表整局勝率或真人對戰。</p>
+<p>WebGPU 優先用於網路推論，部分運算仍可能使用 CPU。引擎、精算用 WASM；GPU 無法啟動或比對未過會改用 WASM 從頭重測。手數一致指建議的落點、方向和米寶位置都與桌面參考相同。</p>
+<p>結果只留在分頁，不會上傳。這是獨立的效能評測，並非官方遊戲。<a href="https://github.com/Euricotalavan/bocage-v-bench#readme">版本及原始碼</a> · <a href="https://github.com/Euricotalavan/bocage-v-bench/blob/main/LICENSE">GPL-3.0</a> · <a href="engine/source.zip">數值引擎原始碼</a> · <a href="https://github.com/Euricotalavan/bocage-v-bench/blob/main/ort/LICENSE">ONNX Runtime</a></p>
+</details>
+</main>
+<footer class="wrap">BOCAGE　/　V BENCH　·　01</footer>
+<script type="module" src="./app.mjs"></script>
+</body></html>
